@@ -14,8 +14,7 @@ export async function cartRequest(url, method, csrfToken, body) {
     throw new Error('Нет связи с сервером. Обновите страницу.')
   }
   if (response.status === 403) {
-    window.location.replace('/login')
-    throw new Error('Войдите заново.')
+    throw new Error('Для работы с корзиной войдите под учётной записью покупателя.')
   }
   if (response.status === 400) {
     const data = await response.json()

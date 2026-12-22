@@ -49,6 +49,11 @@ def logout_view(request):
     return JsonResponse({'username': ''})
 
 
+class IsCustomer(IsAuthenticated):
+    def has_permission(self, request, view):
+        return super().has_permission(request, view) and not request.user.is_staff
+
+
 def cart_items(user):
     return CartItem.objects.filter(cart__user=user).select_related('book').order_by('id')
 
@@ -76,14 +81,14 @@ def stock_error(book):
 
 @api_view(['GET'])
 @renderer_classes([JSONRenderer])
-@permission_classes([IsAuthenticated])
+@permission_classes([IsCustomer])
 def cart_detail(request):
     return Response(cart_data(request.user))
 
 
 @api_view(['POST'])
 @renderer_classes([JSONRenderer])
-@permission_classes([IsAuthenticated])
+@permission_classes([IsCustomer])
 @transaction.atomic
 def add_to_cart(request, book_id):
     book = get_object_or_404(Book, pk=book_id)
@@ -103,7 +108,7 @@ def add_to_cart(request, book_id):
 
 @api_view(['PATCH', 'DELETE'])
 @renderer_classes([JSONRenderer])
-@permission_classes([IsAuthenticated])
+@permission_classes([IsCustomer])
 @transaction.atomic
 def cart_item(request, item_id):
     item = get_object_or_404(cart_items(request.user), pk=item_id)
@@ -123,7 +128,7 @@ def cart_item(request, item_id):
 
 @api_view(['POST'])
 @renderer_classes([JSONRenderer])
-@permission_classes([IsAuthenticated])
+@permission_classes([IsCustomer])
 @transaction.atomic
 def create_order(request):
     items = list(cart_items(request.user))

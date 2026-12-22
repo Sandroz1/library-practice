@@ -1,4 +1,5 @@
 from django.conf import settings
+from django.core.validators import MinValueValidator
 from django.db import models
 from django.utils import timezone
 
@@ -25,15 +26,17 @@ class Publisher(models.Model):
 
 
 class Book(models.Model):
-    sku = models.CharField(max_length=30, unique=True)
-    title = models.CharField(max_length=200)
-    author = models.ForeignKey(Author, on_delete=models.PROTECT)
-    genre = models.ForeignKey(Genre, on_delete=models.PROTECT)
-    publisher = models.ForeignKey(Publisher, on_delete=models.PROTECT)
-    price = models.DecimalField(max_digits=10, decimal_places=2)
-    stock = models.PositiveIntegerField(default=0)
+    sku = models.CharField('Артикул', max_length=30, unique=True)
+    title = models.CharField('Название', max_length=200)
+    author = models.ForeignKey(Author, on_delete=models.PROTECT, verbose_name='Автор')
+    genre = models.ForeignKey(Genre, on_delete=models.PROTECT, verbose_name='Жанр')
+    publisher = models.ForeignKey(Publisher, on_delete=models.PROTECT, verbose_name='Издательство')
+    price = models.DecimalField('Цена, ₽', max_digits=10, decimal_places=2, validators=[MinValueValidator(0)])
+    stock = models.PositiveIntegerField('Остаток, шт.', default=0)
 
     class Meta:
+        verbose_name = 'издание'
+        verbose_name_plural = 'Книги'
         constraints = [
             models.CheckConstraint(condition=models.Q(price__gte=0), name='book_price_nonnegative'),
         ]
@@ -67,9 +70,17 @@ class Order(models.Model):
         PROCESSING = 'В обработке', 'В обработке'
         COMPLETED = 'Выполнен', 'Выполнен'
 
-    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT)
-    date = models.DateField(default=timezone.localdate)
-    status = models.CharField(max_length=20, choices=Status.choices, default=Status.NEW)
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.PROTECT, verbose_name='Покупатель',
+        limit_choices_to={'is_staff': False},
+    )
+    date = models.DateField('Дата', default=timezone.localdate)
+    status = models.CharField('Статус', max_length=20, choices=Status.choices, default=Status.NEW)
+
+    class Meta:
+        verbose_name = 'заказ'
+        verbose_name_plural = 'Заказы'
+        permissions = [('change_order_status', 'Изменение статуса заказа')]
 
     def __str__(self):
         return f'Заказ № {self.pk}'
@@ -77,13 +88,18 @@ class Order(models.Model):
 
 class OrderItem(models.Model):
     order = models.ForeignKey(Order, on_delete=models.CASCADE, related_name='items')
-    book = models.ForeignKey(Book, on_delete=models.PROTECT)
-    quantity = models.PositiveIntegerField()
-    price = models.DecimalField(max_digits=10, decimal_places=2)
+    book = models.ForeignKey(Book, on_delete=models.PROTECT, verbose_name='Книга')
+    quantity = models.PositiveIntegerField('Количество')
+    price = models.DecimalField('Цена за шт., ₽', max_digits=10, decimal_places=2)
 
     class Meta:
+        verbose_name = 'позиция заказа'
+        verbose_name_plural = 'Состав заказа'
         constraints = [
             models.UniqueConstraint(fields=['order', 'book'], name='unique_order_book'),
             models.CheckConstraint(condition=models.Q(quantity__gt=0), name='order_quantity_positive'),
             models.CheckConstraint(condition=models.Q(price__gte=0), name='order_price_nonnegative'),
         ]
+
+    def __str__(self):
+        return f'Артикул {self.book.sku}'
