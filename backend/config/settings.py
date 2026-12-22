@@ -5,7 +5,12 @@ from django.core.management.utils import get_random_secret_key
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-SECRET_KEY = os.environ.get('DJANGO_SECRET_KEY') or get_random_secret_key()
+SECRET_KEY = os.environ.get('DJANGO_SECRET_KEY')
+if not SECRET_KEY:
+    key_file = BASE_DIR / '.secret_key'
+    if not key_file.exists():
+        key_file.write_text(get_random_secret_key(), encoding='utf-8')
+    SECRET_KEY = key_file.read_text(encoding='utf-8').strip()
 
 DEBUG = True
 

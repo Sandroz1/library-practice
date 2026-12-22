@@ -4,5 +4,6 @@ __pycache__/
 db.sqlite3
 db.sqlite3-*
 .env
+/backend/.secret_key
 node_modules/
 dist/

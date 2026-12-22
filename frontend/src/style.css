@@ -12,19 +12,58 @@ header {
   border-bottom: 1px solid #dde3e1;
 }
 
-.brand, main {
+.menu, main {
   width: min(1120px, 92%);
   margin: auto;
 }
 
-.brand {
+a {
+  color: #20574b;
+  text-underline-offset: 4px;
+}
+
+.menu, .brand, nav, nav form {
   display: flex;
   align-items: center;
-  gap: 10px;
+}
+
+.menu {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
   padding: 18px 0;
+}
+
+.brand {
+  gap: 10px;
   font-size: 20px;
   font-weight: 600;
-  color: #20574b;
+  text-decoration: none;
+}
+
+nav {
+  flex-wrap: wrap;
+  gap: 10px 24px;
+}
+
+nav form {
+  gap: 12px;
+}
+
+nav span {
+  color: #485552;
+  max-width: 12ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+nav a, nav button {
+  padding: 0;
+  text-decoration: none;
+}
+
+nav [aria-current], nav a:hover, nav button:hover {
+  text-decoration: underline;
 }
 
 main {
@@ -51,6 +90,38 @@ button {
   cursor: pointer;
   text-decoration: underline;
   text-underline-offset: 3px;
+}
+
+.login {
+  display: grid;
+  gap: 18px;
+  max-width: 360px;
+  margin: 24px auto;
+}
+
+.login p {
+  margin: 0;
+}
+
+[role="alert"] {
+  color: #a82e27;
+}
+
+.login button {
+  background: #20574b;
+  color: white;
+  border-radius: 5px;
+  padding: 10px;
+  text-decoration: none;
+}
+
+.login button:hover {
+  background: #194438;
+}
+
+button:disabled {
+  opacity: 0.65;
+  cursor: wait;
 }
 
 .filters {
@@ -175,6 +246,10 @@ tbody .price {
 }
 
 @media (max-width: 480px) {
+  nav {
+    gap: 10px 16px;
+  }
+
   main {
     padding-top: 20px;
   }
