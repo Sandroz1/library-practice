@@ -1,6 +1,26 @@
 import { useEffect, useState } from 'react'
+import { cartRequest, formatPrice } from './shop'
 
-function BookTable({ books }) {
+function BookTable({ books, session }) {
+  const [pending, setPending] = useState(false)
+  const [notice, setNotice] = useState(null)
+
+  async function addBook(book) {
+    if (!session?.username) {
+      window.location.assign('/login')
+      return
+    }
+    setPending(true)
+    try {
+      const data = await cartRequest(`/api/cart/add/${book.id}/`, 'POST', session.csrfToken)
+      setNotice({ id: book.id, text: `В корзине — ${data.quantity} шт.` })
+    } catch (error) {
+      setNotice({ id: book.id, text: error.message, error: true })
+    } finally {
+      setPending(false)
+    }
+  }
+
   return (
     <table aria-label="Книги">
       <thead>
@@ -11,17 +31,28 @@ function BookTable({ books }) {
           <th>Издательство</th>
           <th className="price">Цена</th>
           <th className="stock">Наличие</th>
+          <th className="buy" aria-label="Покупка"></th>
         </tr>
       </thead>
       <tbody>
         {books.map(book => (
           <tr key={book.id}>
-            <th scope="row">{book.title}</th>
+            <th scope="row">
+              {book.title}
+              {notice?.id === book.id && (
+                <small role={notice.error ? 'alert' : 'status'}>{notice.text}</small>
+              )}
+            </th>
             <td>{book.author}</td>
             <td>{book.genre}</td>
             <td>{book.publisher}</td>
-            <td className="price">{Number(book.price).toLocaleString('ru-RU')} ₽</td>
+            <td className="price">{formatPrice(book.price)}</td>
             <td className="stock">{book.stock ? `${book.stock} шт.` : 'Нет в наличии'}</td>
+            <td className="buy">
+              {book.stock > 0 && (
+                <button disabled={!session || pending} onClick={() => addBook(book)}>В корзину</button>
+              )}
+            </td>
           </tr>
         ))}
       </tbody>
@@ -29,7 +60,7 @@ function BookTable({ books }) {
   )
 }
 
-export default function Catalog() {
+export default function Catalog({ session }) {
   const [books, setBooks] = useState([])
   const [genres, setGenres] = useState([])
   const [search, setSearch] = useState('')
@@ -101,7 +132,7 @@ export default function Catalog() {
           </select>
         </label>
       </div>
-      {message ? <p role="status">{message}</p> : <BookTable books={books} />}
+      {message ? <p role="status">{message}</p> : <BookTable books={books} session={session} />}
     </>
   )
 }

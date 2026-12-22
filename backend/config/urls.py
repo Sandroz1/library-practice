@@ -10,4 +10,7 @@ urlpatterns = [
     path('api/login/', views.login_view, name='login'),
     path('api/logout/', views.logout_view, name='logout'),
     path('api/cart/', views.cart_detail, name='cart'),
+    path('api/cart/add/<int:book_id>/', views.add_to_cart, name='add-to-cart'),
+    path('api/cart/<int:item_id>/', views.cart_item, name='cart-item'),
+    path('api/orders/', views.create_order, name='create-order'),
 ]

@@ -60,6 +60,8 @@ DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.sqlite3',
         'NAME': BASE_DIR / 'db.sqlite3',
+        # SQLite ставит блокировку до проверки остатков внутри transaction.atomic.
+        'OPTIONS': {'transaction_mode': 'IMMEDIATE'},
     }
 }
 

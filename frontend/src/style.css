@@ -107,21 +107,76 @@ button {
   color: #a82e27;
 }
 
-.login button {
+.login button, .checkout button {
   background: #20574b;
   color: white;
   border-radius: 5px;
-  padding: 10px;
+  padding: 10px 18px;
   text-decoration: none;
 }
 
-.login button:hover {
+.login button:hover, .checkout button:hover {
   background: #194438;
 }
 
 button:disabled {
   opacity: 0.65;
-  cursor: wait;
+  cursor: not-allowed;
+}
+
+small {
+  display: block;
+  margin-top: 4px;
+  font-size: 14px;
+  font-weight: 400;
+  color: #485552;
+}
+
+.cart {
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid #dfe5e3;
+}
+
+.cart li {
+  display: grid;
+  grid-template-columns: 1fr 110px 110px 185px;
+  align-items: center;
+  gap: 20px;
+  padding: 18px 0;
+  border-bottom: 1px solid #dfe5e3;
+  overflow-wrap: anywhere;
+}
+
+.quantity, .checkout {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-variant-numeric: tabular-nums;
+}
+
+.quantity button {
+  width: 34px;
+  height: 34px;
+  border: 1px solid #b9c4c0;
+  border-radius: 5px;
+  font-size: 19px;
+  text-decoration: none;
+}
+
+.amount, .remove {
+  text-align: right;
+}
+
+.checkout {
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 16px 24px;
+  margin-top: 24px;
+}
+
+.checkout strong {
+  font-size: 19px;
 }
 
 .filters {
@@ -176,13 +231,14 @@ thead {
   background: #f2f5f4;
 }
 
-thead th:first-child { width: 25%; }
-thead th:nth-child(2) { width: 23%; }
-thead th:nth-child(3) { width: 13%; }
-thead th:nth-child(4) { width: 16%; }
-thead .stock { width: 138px; }
+thead th:first-child { width: 22%; }
+thead th:nth-child(2) { width: 20%; }
+thead th:nth-child(3) { width: 12%; }
+thead .price { width: 90px; }
+thead .stock { width: 132px; }
+thead .buy { width: 116px; }
 
-.price, .stock {
+.price, .stock, .buy {
   text-align: right;
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
@@ -192,7 +248,7 @@ tbody .price {
   font-weight: 600;
 }
 
-@media (max-width: 900px) {
+@media (max-width: 1080px) {
   .filters {
     grid-template-columns: 1fr 1fr;
   }
@@ -243,9 +299,36 @@ tbody .price {
   .stock {
     grid-area: 2 / 2;
   }
+
+  .buy {
+    grid-area: 3 / 2 / 5;
+    align-self: center;
+  }
+}
+
+@media (max-width: 760px) {
+  .cart li {
+    grid-template-columns: 1fr auto;
+    gap: 12px;
+  }
+
+  .quantity {
+    width: 110px;
+    grid-area: 2 / 1;
+  }
+
+  .remove {
+    grid-column: 2;
+  }
 }
 
 @media (max-width: 480px) {
+  .checkout {
+    flex-direction: column;
+    align-items: stretch;
+    text-align: right;
+  }
+
   nav {
     gap: 10px 16px;
   }

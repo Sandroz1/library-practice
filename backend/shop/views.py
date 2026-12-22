@@ -3,16 +3,18 @@ import re
 
 from django.contrib.auth import login, logout
 from django.contrib.auth.forms import AuthenticationForm
+from django.db import transaction
 from django.db.models import Q
 from django.http import JsonResponse
 from django.middleware.csrf import get_token
+from django.shortcuts import get_object_or_404
 from django.views.decorators.http import require_GET, require_POST
 from rest_framework.decorators import api_view, permission_classes, renderer_classes
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.renderers import JSONRenderer
 from rest_framework.response import Response
 
-from .models import Book, CartItem, Genre
+from .models import Book, Cart, CartItem, Genre, Order, OrderItem
 from .serializers import BookSerializer
 
 
@@ -47,14 +49,98 @@ def logout_view(request):
     return JsonResponse({'username': ''})
 
 
+def cart_items(user):
+    return CartItem.objects.filter(cart__user=user).select_related('book').order_by('id')
+
+
+def cart_data(user):
+    items = []
+    total = 0
+    for item in cart_items(user):
+        amount = item.book.price * item.quantity
+        total += amount
+        items.append({
+            'id': item.id,
+            'title': item.book.title,
+            'price': str(item.book.price),
+            'quantity': item.quantity,
+            'amount': str(amount),
+        })
+    return {'items': items, 'total': str(total)}
+
+
+def stock_error(book):
+    message = f'Недостаточно книг в наличии. «{book.title}» — доступно {book.stock} шт.'
+    return Response({'detail': message}, status=400)
+
+
 @api_view(['GET'])
 @renderer_classes([JSONRenderer])
 @permission_classes([IsAuthenticated])
 def cart_detail(request):
-    items = CartItem.objects.filter(cart__user=request.user).select_related('book')
-    return Response([
-        {'id': item.id, 'title': item.book.title, 'quantity': item.quantity} for item in items
-    ])
+    return Response(cart_data(request.user))
+
+
+@api_view(['POST'])
+@renderer_classes([JSONRenderer])
+@permission_classes([IsAuthenticated])
+@transaction.atomic
+def add_to_cart(request, book_id):
+    book = get_object_or_404(Book, pk=book_id)
+    item = cart_items(request.user).filter(book=book).first()
+    quantity = item.quantity + 1 if item else 1
+    if quantity > book.stock:
+        return stock_error(book)
+
+    if item:
+        item.quantity = quantity
+        item.save(update_fields=['quantity'])
+    else:
+        cart, _ = Cart.objects.get_or_create(user=request.user)
+        CartItem.objects.create(cart=cart, book=book)
+    return Response({'quantity': quantity})
+
+
+@api_view(['PATCH', 'DELETE'])
+@renderer_classes([JSONRenderer])
+@permission_classes([IsAuthenticated])
+@transaction.atomic
+def cart_item(request, item_id):
+    item = get_object_or_404(cart_items(request.user), pk=item_id)
+    if request.method == 'DELETE':
+        item.delete()
+    else:
+        quantity = request.data.get('quantity') if isinstance(request.data, dict) else None
+        if type(quantity) is not int or quantity < 1:
+            return Response({'detail': 'Укажите целое количество от 1.'}, status=400)
+        # Если остаток снизился, покупатель всё равно может убирать по одной книге.
+        if quantity > item.book.stock and quantity >= item.quantity:
+            return stock_error(item.book)
+        item.quantity = quantity
+        item.save(update_fields=['quantity'])
+    return Response(cart_data(request.user))
+
+
+@api_view(['POST'])
+@renderer_classes([JSONRenderer])
+@permission_classes([IsAuthenticated])
+@transaction.atomic
+def create_order(request):
+    items = list(cart_items(request.user))
+    if not items:
+        return Response({'detail': 'Корзина пуста. Добавьте книги в каталоге.'}, status=400)
+    for item in items:
+        if item.quantity > item.book.stock:
+            return stock_error(item.book)
+
+    order = Order.objects.create(user=request.user)
+    for item in items:
+        book = item.book
+        OrderItem.objects.create(order=order, book=book, quantity=item.quantity, price=book.price)
+        book.stock -= item.quantity
+        book.save(update_fields=['stock'])
+    cart_items(request.user).delete()
+    return Response({'order_id': order.id}, status=201)
 
 
 @api_view(['GET'])

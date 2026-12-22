@@ -116,10 +116,10 @@ function App() {
       </header>
       <main>
         {error && !needsLogin && <p role="alert">{error}</p>}
-        {isCatalog && <Catalog />}
+        {isCatalog && <Catalog session={session} />}
         {!isCatalog && !session && !error && <p>Загрузка…</p>}
         {needsLogin && <Login onSubmit={submit} error={error} pending={pending} />}
-        {username && page === '/cart' && <Cart />}
+        {username && page === '/cart' && <Cart csrfToken={session.csrfToken} />}
       </main>
     </>
   )
