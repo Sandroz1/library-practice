@@ -5,13 +5,14 @@ import Cart from './Cart'
 import './style.css'
 
 const page = window.location.pathname.replace(/\/$/, '') || '/'
-const titles = { '/': 'Каталог книг', '/login': 'Вход', '/cart': 'Корзина' }
+const titles = { '/': 'Каталог книг', '/login': 'Вход', '/register': 'Регистрация', '/cart': 'Корзина' }
 document.title = (titles[page] || 'Каталог книг') + ' — Книжная полка'
 
-function Login({ onSubmit, error, pending }) {
+function AuthForm({ onSubmit, error, pending }) {
+  const register = page === '/register'
   return (
-    <form className="login" action="/api/login/" method="post" onSubmit={onSubmit}>
-      <h1>Вход</h1>
+    <form className="login" action={register ? '/api/register/' : '/api/login/'} method="post" onSubmit={onSubmit}>
+      <h1>{register ? 'Регистрация' : 'Вход'}</h1>
       {page === '/cart' && <p>Войдите, чтобы открыть корзину.</p>}
       <label>
         Логин
@@ -19,10 +20,25 @@ function Login({ onSubmit, error, pending }) {
       </label>
       <label>
         Пароль
-        <input name="password" type="password" autoComplete="current-password" required />
+        <input
+          name={register ? 'password1' : 'password'}
+          type="password"
+          autoComplete={register ? 'new-password' : 'current-password'}
+          required
+        />
+        {register && <small>Минимум 8 символов, не только цифры.</small>}
       </label>
+      {register && (
+        <label>
+          Повторите пароль
+          <input name="password2" type="password" autoComplete="new-password" required />
+        </label>
+      )}
       {error && <p role="alert">{error}</p>}
-      <button disabled={pending}>Войти</button>
+      <button disabled={pending}>{register ? 'Зарегистрироваться' : 'Войти'}</button>
+      {register
+        ? <p>Уже есть аккаунт? <a href="/login">Войти</a></p>
+        : <p>Нет аккаунта? <a href="/register">Зарегистрироваться</a></p>}
     </form>
   )
 }
@@ -39,7 +55,8 @@ function App() {
         const response = await fetch('/api/session/')
         if (!response.ok) throw new Error()
         const data = await response.json()
-        if (page === '/login' && data.username) {
+        if ((data.username && (page === '/login' || page === '/register')) ||
+            (data.isStaff && page === '/cart')) {
           window.location.replace('/')
           return
         }
@@ -76,11 +93,13 @@ function App() {
         window.location.replace('/')
         return
       }
-      if (response.status === 400 && form.elements.password) {
+      if (response.status === 400) {
         const data = await response.json()
         setError(data.detail)
-        form.elements.password.value = ''
-        form.elements.password.focus()
+        if (form.elements.password) {
+          form.elements.password.value = ''
+          form.elements.password.focus()
+        }
       } else {
         setError('Обновите страницу и попробуйте ещё раз.')
       }
@@ -90,7 +109,7 @@ function App() {
     setPending(false)
   }
 
-  const isCatalog = page !== '/login' && page !== '/cart'
+  const isCatalog = page === '/' || !titles[page]
   const needsLogin = !isCatalog && session && !username
   return (
     <>
@@ -102,14 +121,21 @@ function App() {
           </a>
           <nav>
             <a href="/" aria-current={page === '/' ? 'page' : undefined}>Каталог</a>
-            <a href="/cart" aria-current={page === '/cart' ? 'page' : undefined}>Корзина</a>
+            {session && !session.isStaff && (
+              <a href="/cart" aria-current={page === '/cart' ? 'page' : undefined}>Корзина</a>
+            )}
+            {session?.isStaff && <a href="/admin/">Панель управления</a>}
+            {session?.canViewOrders && <a href="/admin/shop/order/">Заказы</a>}
             {username ? (
               <form action="/api/logout/" method="post" onSubmit={submit}>
                 <span>{username}</span>
                 <button disabled={pending}>Выйти</button>
               </form>
             ) : (
-              <a href="/login" aria-current={page === '/login' ? 'page' : undefined}>Войти</a>
+              <>
+                <a href="/login" aria-current={page === '/login' ? 'page' : undefined}>Войти</a>
+                <a href="/register" aria-current={page === '/register' ? 'page' : undefined}>Регистрация</a>
+              </>
             )}
           </nav>
         </div>
@@ -118,7 +144,7 @@ function App() {
         {error && !needsLogin && <p role="alert">{error}</p>}
         {isCatalog && <Catalog session={session} />}
         {!isCatalog && !session && !error && <p>Загрузка…</p>}
-        {needsLogin && <Login onSubmit={submit} error={error} pending={pending} />}
+        {needsLogin && <AuthForm onSubmit={submit} error={error} pending={pending} />}
         {username && page === '/cart' && <Cart csrfToken={session.csrfToken} />}
       </main>
     </>

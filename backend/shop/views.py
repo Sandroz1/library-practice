@@ -2,7 +2,7 @@ import json
 import re
 
 from django.contrib.auth import login, logout
-from django.contrib.auth.forms import AuthenticationForm
+from django.contrib.auth.forms import AuthenticationForm, UserCreationForm
 from django.db import transaction
 from django.db.models import Q
 from django.http import JsonResponse
@@ -20,27 +20,51 @@ from .serializers import BookSerializer
 
 @require_GET
 def session_info(request):
+    user = request.user
     return JsonResponse({
-        'username': request.user.get_username(),
+        'username': user.get_username(),
+        'isStaff': user.is_staff,
+        'canAddBooks': user.is_staff and user.has_perm('shop.add_book'),
+        'canEditBooks': user.is_staff and user.has_perm('shop.change_book'),
+        'canViewOrders': user.is_staff and user.has_perm('shop.view_order'),
         'csrfToken': get_token(request),
     })
 
 
-@require_POST
-def login_view(request):
+def form_data(request):
     try:
         data = json.loads(request.body)
     except ValueError:
-        return JsonResponse({'detail': 'Некорректный формат данных'}, status=400)
+        return {}
+    if not isinstance(data, dict) or not all(isinstance(value, str) for value in data.values()):
+        return {}
+    return data
 
-    if not isinstance(data, dict):
-        return JsonResponse({'detail': 'Укажите логин и пароль'}, status=400)
 
-    form = AuthenticationForm(request, data=data)
+@require_POST
+def login_view(request):
+    form = AuthenticationForm(request, data=form_data(request))
     if not form.is_valid():
         return JsonResponse({'detail': 'Неверный логин или пароль'}, status=400)
     login(request, form.get_user())
     return JsonResponse({'username': request.user.get_username()})
+
+
+@require_POST
+def register(request):
+    if request.user.is_authenticated:
+        return JsonResponse({'detail': 'Вы уже вошли в аккаунт.'}, status=400)
+
+    form = UserCreationForm(data=form_data(request))
+    if not form.is_valid():
+        error = next(iter(form.errors.values()))[0]
+        return JsonResponse({'detail': error}, status=400)
+    if form.cleaned_data['username'].casefold() in ('admin', 'manager'):
+        return JsonResponse({'detail': 'Этот логин занят.'}, status=400)
+
+    user = form.save()
+    login(request, user)
+    return JsonResponse({'username': user.get_username()}, status=201)
 
 
 @require_POST

@@ -4,6 +4,7 @@ import { cartRequest, formatPrice } from './shop'
 function BookTable({ books, session }) {
   const [pending, setPending] = useState(false)
   const [notice, setNotice] = useState(null)
+  const showActions = session && (!session.isStaff || session.canEditBooks)
 
   async function addBook(book) {
     if (!session?.username) {
@@ -31,7 +32,7 @@ function BookTable({ books, session }) {
           <th>Издательство</th>
           <th className="price">Цена</th>
           <th className="stock">Наличие</th>
-          <th className="buy" aria-label="Покупка"></th>
+          {showActions && <th className="buy" aria-label="Действия"></th>}
         </tr>
       </thead>
       <tbody>
@@ -48,11 +49,14 @@ function BookTable({ books, session }) {
             <td>{book.publisher}</td>
             <td className="price">{formatPrice(book.price)}</td>
             <td className="stock">{book.stock ? `${book.stock} шт.` : 'Нет в наличии'}</td>
-            <td className="buy">
-              {book.stock > 0 && (
-                <button disabled={!session || pending} onClick={() => addBook(book)}>В корзину</button>
-              )}
-            </td>
+            {showActions && (
+              <td className="buy">
+                {session.canEditBooks && <a href={`/admin/shop/book/${book.id}/change/`}>Изменить</a>}
+                {!session.isStaff && book.stock > 0 && (
+                  <button disabled={pending} onClick={() => addBook(book)}>В корзину</button>
+                )}
+              </td>
+            )}
           </tr>
         ))}
       </tbody>
@@ -101,6 +105,7 @@ export default function Catalog({ session }) {
     <>
       <div className="heading">
         <h1>Каталог книг</h1>
+        {session?.canAddBooks && <a href="/admin/shop/book/add/">Добавить книгу</a>}
         {(search || genre || ordering !== 'title') && (
           <button onClick={resetFilters}>Сбросить</button>
         )}

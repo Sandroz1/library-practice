@@ -1,7 +1,6 @@
 from decimal import Decimal
 from secrets import token_urlsafe
 
-from django.contrib.auth.models import User
 from django.test import SimpleTestCase
 from rest_framework.test import APITestCase
 
@@ -31,11 +30,13 @@ class ShopAPITests(APITestCase):
         titles = [book['title'] for book in response.json()['books']]
         self.assertEqual(titles, ['Марсианские хроники', '451 градус по Фаренгейту'])
 
-    def test_checkout(self):
+    def test_register_and_checkout(self):
         password = token_urlsafe()
-        User.objects.create_user('reader', password=password)
-        login = self.client.post('/api/login/', {'username': 'reader', 'password': password}, format='json')
-        self.assertEqual(login.status_code, 200)
+        registration = self.client.post('/api/register/', {
+            'username': 'reader', 'password1': password, 'password2': password,
+        }, format='json')
+        self.assertEqual(registration.status_code, 201)
+        self.assertFalse(self.client.get('/api/session/').json()['isStaff'])
 
         book = self.client.get('/api/books/', {'search': 'Хоббит'}).json()['books'][0]
         added = self.client.post(f"/api/cart/add/{book['id']}/")

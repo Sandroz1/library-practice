@@ -5,7 +5,6 @@ from .models import Book, Order, OrderItem
 
 admin.site.site_header = 'Книжная полка'
 admin.site.site_title = 'Книжная полка'
-admin.site.site_url = None
 
 
 @admin.register(Book)

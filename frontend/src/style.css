@@ -73,6 +73,8 @@ main {
 .heading {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 16px;
   justify-content: space-between;
   margin-bottom: 20px;
 }
