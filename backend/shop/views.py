@@ -58,10 +58,10 @@ def cart_items(user):
     return CartItem.objects.filter(cart__user=user).select_related('book').order_by('id')
 
 
-def cart_data(user):
+def cart_data(positions):
     items = []
     total = 0
-    for item in cart_items(user):
+    for item in positions:
         amount = item.book.price * item.quantity
         total += amount
         items.append({
@@ -83,7 +83,7 @@ def stock_error(book):
 @renderer_classes([JSONRenderer])
 @permission_classes([IsCustomer])
 def cart_detail(request):
-    return Response(cart_data(request.user))
+    return Response(cart_data(cart_items(request.user)))
 
 
 @api_view(['POST'])
@@ -123,7 +123,7 @@ def cart_item(request, item_id):
             return stock_error(item.book)
         item.quantity = quantity
         item.save(update_fields=['quantity'])
-    return Response(cart_data(request.user))
+    return Response(cart_data(cart_items(request.user)))
 
 
 @api_view(['POST'])
