@@ -355,7 +355,9 @@ dialog form,
   display: block;
 }
 
-dialog h2, dialog p, dialog .checkout {
+dialog h2,
+dialog p,
+dialog .checkout {
   margin: 0;
 }
 
@@ -568,4 +570,49 @@ dialog .checkout button[type="button"] {
 .book-field-options button:first-child {
   color: #245c9f;
   border-bottom: 1px solid #dfe2e5;
+}
+.customer-order {
+  border: 1px solid #dfe2e5;
+  border-radius: 4px;
+  padding: 20px;
+  margin-bottom: 16px;
+}
+
+.customer-order .heading {
+  margin-bottom: 4px;
+}
+
+.customer-order small {
+  margin-bottom: 12px;
+}
+
+.customer-order .checkout {
+  margin-top: 16px;
+}
+.order-status {
+  display: inline-block;
+  width: fit-content;
+  justify-self: end;
+  padding: 5px 12px;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  background: #f2f3f5;
+  color: #49515b;
+}
+
+.order-status[data-status="Новый"] {
+  background: #dbeafe;
+  color: #1d4ed8;
+}
+
+.order-status[data-status="В обработке"] {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.order-status[data-status="Выполнен"] {
+  background: #dcfce7;
+  color: #166534;
 }

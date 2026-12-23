@@ -1,5 +1,6 @@
 import json
 import re
+from typing import Any, cast
 
 from django.contrib.auth import login, logout
 from django.contrib.auth.forms import AuthenticationForm, UserCreationForm
@@ -18,7 +19,6 @@ from rest_framework.response import Response
 
 from .models import Author, Book, Cart, CartItem, Genre, Order, OrderItem, Publisher
 from .serializers import BookSerializer, OrderSerializer
-
 
 @require_GET
 def session_info(request):
@@ -174,7 +174,7 @@ def create_order(request):
         book.stock -= item.quantity
         book.save(update_fields=['stock'])
     cart_items(request.user).delete()
-    return Response({'order_id': order.id}, status=201)
+    return Response({'order_id': order.pk}, status=201)
 
 
 @api_view(['GET'])
@@ -210,18 +210,24 @@ def book_list(request):
 @transaction.atomic
 def save_book(request, book_id=None):
     permission = 'shop.change_book' if book_id is not None else 'shop.add_book'
+
     if not request.user.has_perm(permission):
         raise PermissionDenied
+
     book = get_object_or_404(Book, pk=book_id) if book_id is not None else None
+
     form = BookSerializer(book, data=request.data)
     form.is_valid(raise_exception=True)
-    author, _ = Author.objects.get_or_create(name=form.validated_data['author'])
-    genre, _ = Genre.objects.get_or_create(name=form.validated_data['genre'])
-    publisher, _ = Publisher.objects.get_or_create(name=form.validated_data['publisher'])
+
+    data = cast(dict[str, Any], form.validated_data)
+
+    author, _ = Author.objects.get_or_create(name=data['author'])
+    genre, _ = Genre.objects.get_or_create(name=data['genre'])
+    publisher, _ = Publisher.objects.get_or_create(name=data['publisher'])
+
     form.save(author=author, genre=genre, publisher=publisher)
+
     return Response(form.data, status=200 if book else 201)
-
-
 @api_view(['GET'])
 @permission_classes([IsAdminUser])
 def orders(request):
@@ -253,3 +259,16 @@ def update_order(request, order_id):
     form.is_valid(raise_exception=True)
     form.save()
     return Response(form.data)
+@api_view(['GET'])
+@renderer_classes([JSONRenderer])
+@permission_classes([IsCustomer])
+def my_orders(request):
+    orders = Order.objects.filter(
+        user=request.user
+    ).select_related('user').prefetch_related(
+        'items__book'
+    ).order_by('-id')
+
+    return Response({
+        'orders': OrderSerializer(orders, many=True).data
+    })
