@@ -2,10 +2,11 @@ import { useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import Catalog from './Catalog'
 import Cart from './Cart'
+import { Orders } from './Admin'
 import './style.css'
 
 const page = window.location.pathname.replace(/\/$/, '') || '/'
-const titles = { '/': 'Каталог книг', '/login': 'Вход', '/register': 'Регистрация', '/cart': 'Корзина' }
+const titles = { '/': 'Каталог книг', '/login': 'Вход', '/register': 'Регистрация', '/cart': 'Корзина', '/admin': 'Заказы' }
 document.title = (titles[page] || 'Каталог книг') + ' — Книжная полка'
 
 function AuthForm({ onSubmit, error, pending }) {
@@ -56,7 +57,8 @@ function App() {
         if (!response.ok) throw new Error()
         const data = await response.json()
         if ((data.username && (page === '/login' || page === '/register')) ||
-            (data.isStaff && page === '/cart')) {
+            (data.isStaff && page === '/cart') ||
+            (data.username && page === '/admin' && !data.canViewOrders)) {
           window.location.replace('/')
           return
         }
@@ -90,7 +92,7 @@ function App() {
         body: JSON.stringify(Object.fromEntries(new FormData(form))),
       })
       if (response.ok) {
-        window.location.replace('/')
+        window.location.replace(page === '/admin' && !username ? '/admin' : '/')
         return
       }
       if (response.status === 400) {
@@ -124,8 +126,9 @@ function App() {
             {session && !session.isStaff && (
               <a href="/cart" aria-current={page === '/cart' ? 'page' : undefined}>Корзина</a>
             )}
-            {session?.isStaff && <a href="/admin/">Панель управления</a>}
-            {session?.canViewOrders && <a href="/admin/shop/order/">Заказы</a>}
+            {session?.canViewOrders && (
+              <a href="/admin" aria-current={page === '/admin' ? 'page' : undefined}>Заказы</a>
+            )}
             {username ? (
               <form action="/api/logout/" method="post" onSubmit={submit}>
                 <span>{username}</span>
@@ -143,6 +146,7 @@ function App() {
       <main>
         {error && !needsLogin && <p role="alert">{error}</p>}
         {isCatalog && <Catalog session={session} />}
+        {page === '/admin' && session?.canViewOrders && <Orders session={session} />}
         {!isCatalog && !session && !error && <p>Загрузка…</p>}
         {needsLogin && <AuthForm onSubmit={submit} error={error} pending={pending} />}
         {username && page === '/cart' && <Cart csrfToken={session.csrfToken} />}

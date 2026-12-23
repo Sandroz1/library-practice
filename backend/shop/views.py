@@ -3,6 +3,7 @@ import re
 
 from django.contrib.auth import login, logout
 from django.contrib.auth.forms import AuthenticationForm, UserCreationForm
+from django.contrib.auth.models import User
 from django.db import transaction
 from django.db.models import Q
 from django.http import JsonResponse
@@ -10,12 +11,13 @@ from django.middleware.csrf import get_token
 from django.shortcuts import get_object_or_404
 from django.views.decorators.http import require_GET, require_POST
 from rest_framework.decorators import api_view, permission_classes, renderer_classes
-from rest_framework.permissions import IsAuthenticated
+from rest_framework.exceptions import PermissionDenied
+from rest_framework.permissions import IsAdminUser, IsAuthenticated
 from rest_framework.renderers import JSONRenderer
 from rest_framework.response import Response
 
-from .models import Book, Cart, CartItem, Genre, Order, OrderItem
-from .serializers import BookSerializer
+from .models import Author, Book, Cart, CartItem, Genre, Order, OrderItem, Publisher
+from .serializers import BookSerializer, OrderSerializer
 
 
 @require_GET
@@ -27,6 +29,8 @@ def session_info(request):
         'canAddBooks': user.is_staff and user.has_perm('shop.add_book'),
         'canEditBooks': user.is_staff and user.has_perm('shop.change_book'),
         'canViewOrders': user.is_staff and user.has_perm('shop.view_order'),
+        'canEditOrders': user.is_staff and user.has_perm('shop.change_order'),
+        'canChangeStatus': user.is_staff and user.has_perm('shop.change_order_status'),
         'csrfToken': get_token(request),
     })
 
@@ -196,3 +200,53 @@ def book_list(request):
         'books': BookSerializer(books, many=True).data,
         'genres': list(genres),
     })
+
+
+@api_view(['POST'])
+@permission_classes([IsAdminUser])
+@transaction.atomic
+def save_book(request, book_id=None):
+    permission = 'shop.change_book' if book_id is not None else 'shop.add_book'
+    if not request.user.has_perm(permission):
+        raise PermissionDenied
+    book = get_object_or_404(Book, pk=book_id) if book_id is not None else None
+    form = BookSerializer(book, data=request.data)
+    form.is_valid(raise_exception=True)
+    author, _ = Author.objects.get_or_create(name=form.validated_data['author'])
+    genre, _ = Genre.objects.get_or_create(name=form.validated_data['genre'])
+    publisher, _ = Publisher.objects.get_or_create(name=form.validated_data['publisher'])
+    form.save(author=author, genre=genre, publisher=publisher)
+    return Response(form.data, status=200 if book else 201)
+
+
+@api_view(['GET'])
+@permission_classes([IsAdminUser])
+def orders(request):
+    if not request.user.has_perms(['shop.view_order', 'shop.view_orderitem']):
+        raise PermissionDenied
+    orders = Order.objects.select_related('user').prefetch_related('items__book').order_by('-id')
+    customers = []
+    if request.user.has_perm('shop.change_order'):
+        customers = User.objects.filter(is_staff=False).order_by('username').values('id', 'username')
+    return Response({
+        'orders': OrderSerializer(orders, many=True).data,
+        'statuses': Order.Status.values,
+        'customers': list(customers),
+    })
+
+
+@api_view(['PATCH'])
+@permission_classes([IsAdminUser])
+def update_order(request, order_id):
+    if not request.user.has_perms(['shop.view_order', 'shop.view_orderitem']):
+        raise PermissionDenied
+    if not isinstance(request.data, dict):
+        return Response({'detail': 'Некорректные данные заказа.'}, status=400)
+    if not request.user.has_perm('shop.change_order'):
+        if not request.user.has_perm('shop.change_order_status') or set(request.data) != {'status'}:
+            raise PermissionDenied
+    order = get_object_or_404(Order, pk=order_id)
+    form = OrderSerializer(order, data=request.data, partial=True)
+    form.is_valid(raise_exception=True)
+    form.save()
+    return Response(form.data)

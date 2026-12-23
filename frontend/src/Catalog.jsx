@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
-import { cartRequest, formatPrice } from "./shop";
+import { apiRequest, formatPrice } from "./shop";
+import { BookForm } from "./Admin";
 
-function BookTable({ books, session }) {
+function BookTable({ books, session, onEdit }) {
   const [pending, setPending] = useState(false);
   const [notice, setNotice] = useState(null);
   const showActions = session && (!session.isStaff || session.canEditBooks);
@@ -13,7 +14,7 @@ function BookTable({ books, session }) {
     }
     setPending(true);
     try {
-      const data = await cartRequest(
+      const data = await apiRequest(
         `/api/cart/add/${book.id}/`,
         "POST",
         session.csrfToken,
@@ -56,13 +57,13 @@ function BookTable({ books, session }) {
             <td>{book.genre}</td>
             <td>{book.publisher}</td>
             <td className="price">{formatPrice(book.price)}</td>
-            <td className="stock">
+            <td className={book.stock ? "stock" : "stock unavailable"}>
               {book.stock ? `${book.stock} шт.` : "Нет в наличии"}
             </td>
             {showActions && (
               <td className="buy">
                 {session.canEditBooks && (
-                  <a href={`/admin/shop/book/${book.id}/change/`}>Изменить</a>
+                  <button onClick={() => onEdit(book)}>Изменить</button>
                 )}
                 {!session.isStaff && book.stock > 0 && (
                   <button disabled={pending} onClick={() => addBook(book)}>
@@ -80,6 +81,8 @@ function BookTable({ books, session }) {
 
 export default function Catalog({ session }) {
   const [books, setBooks] = useState([]);
+  const [editing, setEditing] = useState(null);
+  const [saved, setSaved] = useState(null);
   const [genres, setGenres] = useState([]);
   const [search, setSearch] = useState("");
   const [genre, setGenre] = useState("");
@@ -115,7 +118,7 @@ export default function Catalog({ session }) {
 
     loadBooks();
     return () => controller.abort();
-  }, [search, genre, ordering]);
+  }, [search, genre, ordering, saved]);
 
   function resetFilters() {
     setSearch("");
@@ -128,7 +131,7 @@ export default function Catalog({ session }) {
       <div className="heading">
         <h1>Каталог книг</h1>
         {session?.canAddBooks && (
-          <a href="/admin/shop/book/add/">Добавить книгу</a>
+          <button className="primary" onClick={() => setEditing({})}>Добавить книгу</button>
         )}
         {(search || genre || ordering !== "title") && (
           <button onClick={resetFilters}>Сбросить</button>
@@ -169,10 +172,20 @@ export default function Catalog({ session }) {
           </select>
         </label>
       </div>
+      {editing && (
+        <BookForm book={editing} session={session} onClose={() => setEditing(null)}
+          onSave={(book) => {
+            setEditing(null);
+            setSaved(book);
+            if (!editing.id) resetFilters();
+          }}
+        />
+      )}
+      {saved && <p role="status">«{saved.title}» — изменения сохранены.</p>}
       {message ? (
         <p role="status">{message}</p>
       ) : (
-        <BookTable books={books} session={session} />
+        <BookTable books={books} session={session} onEdit={setEditing} />
       )}
     </>
   );

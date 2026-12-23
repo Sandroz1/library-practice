@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { cartRequest, formatPrice } from './shop'
+import { apiRequest, formatPrice } from './shop'
 
 export default function Cart({ csrfToken }) {
   const [cart, setCart] = useState(null)
@@ -9,7 +9,7 @@ export default function Cart({ csrfToken }) {
   const [error, setError] = useState('')
 
   useEffect(() => {
-    cartRequest('/api/cart/', 'GET', csrfToken)
+    apiRequest('/api/cart/', 'GET', csrfToken)
       .then(setCart)
       .catch(error => setError(error.message))
   }, [csrfToken])
@@ -19,7 +19,7 @@ export default function Cart({ csrfToken }) {
     setError('')
     setRemoving(null)
     try {
-      const data = await cartRequest(url, method, csrfToken, body)
+      const data = await apiRequest(url, method, csrfToken, body)
       if (data.order_id) setOrderId(data.order_id)
       else setCart(data)
     } catch (error) {
