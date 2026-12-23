@@ -106,6 +106,7 @@ export default function Catalog({ session }) {
   const [editing, setEditing] = useState(null);
   const [saved, setSaved] = useState(null);
   const [genres, setGenres] = useState([]);
+  const [authors, setAuthors] = useState([]);
   const [search, setSearch] = useState("");
   const [genre, setGenre] = useState("");
   const [ordering, setOrdering] = useState("title");
@@ -128,6 +129,7 @@ export default function Catalog({ session }) {
         const data = await response.json();
         setBooks(data.books);
         setGenres(data.genres);
+        setAuthors(data.authors);
         setMessage(
           data.books.length ? "" : "По вашему запросу книг не найдено.",
         );
@@ -192,7 +194,7 @@ export default function Catalog({ session }) {
         </label>
       </div>
       {editing && (
-        <BookForm book={editing} session={session} onClose={() => setEditing(null)}
+        <BookForm book={editing} authors={authors} session={session} onClose={() => setEditing(null)}
           onSave={(book) => {
             setEditing(null);
             setSaved(book);

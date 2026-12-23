@@ -40,14 +40,20 @@ function Editor({ title, url, method, session, onSave, onClose, children }) {
   )
 }
 
-export function BookForm({ book, ...props }) {
+export function BookForm({ book, authors, ...props }) {
   return (
     <Editor {...props} title={book.id ? 'Изменить книгу' : 'Добавить книгу'}
       url={book.id ? `/api/books/${book.id}/` : '/api/books/add/'} method="POST">
       <label>Название<input name="title" defaultValue={book.title} maxLength={200} required /></label>
       <div className="fields">
         <label>Артикул<input name="sku" defaultValue={book.sku} maxLength={30} required /></label>
-        <label>Автор<input name="author" defaultValue={book.author} maxLength={150} required /></label>
+        <label>Автор
+          <input name="author" list="authors" placeholder="Выберите или впишите имя"
+            defaultValue={book.author} maxLength={150} required />
+          <datalist id="authors">
+            {authors.map(name => <option key={name} value={name} />)}
+          </datalist>
+        </label>
         <label>Жанр<input name="genre" defaultValue={book.genre} maxLength={80} required /></label>
         <label>Издательство<input name="publisher" defaultValue={book.publisher} maxLength={150} required /></label>
         <label>Цена, ₽<input name="price" type="number" min="0" step="0.01" defaultValue={book.price} required /></label>
