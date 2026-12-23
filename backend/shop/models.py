@@ -1,6 +1,6 @@
 from django.conf import settings
 from django.core.validators import MinValueValidator
-from django.db import models
+from django.db import models, transaction
 from django.utils import timezone
 
 
@@ -81,6 +81,7 @@ class Order(models.Model):
         NEW = 'Новый', 'Новый'
         PROCESSING = 'В обработке', 'В обработке'
         COMPLETED = 'Выполнен', 'Выполнен'
+        CANCELLED = 'Отменён', 'Отменён'
 
     user = models.ForeignKey(
         settings.AUTH_USER_MODEL, on_delete=models.PROTECT, verbose_name='Покупатель',
@@ -93,6 +94,31 @@ class Order(models.Model):
         verbose_name = 'заказ'
         verbose_name_plural = 'Заказы'
         permissions = [('change_order_status', 'Изменение статуса заказа')]
+
+    def status_change_error(self, status):
+        if self.status == self.Status.CANCELLED and status != self.Status.CANCELLED:
+            return 'Отменённый заказ нельзя восстановить.'
+        if status == self.Status.CANCELLED and (
+            not self.pk or self.status not in (self.Status.NEW, self.Status.CANCELLED)
+        ):
+            return 'Отменить можно только новый заказ.'
+        return None
+
+    @transaction.atomic
+    def cancel(self):
+        # Условное обновление защищает от повторного возврата книг.
+        changed = Order.objects.filter(pk=self.pk, status=self.Status.NEW).update(
+            status=self.Status.CANCELLED
+        )
+        if not changed:
+            return False
+
+        positions = OrderItem.objects.filter(order=self).values_list('book_id', 'quantity')
+        for book_id, quantity in positions:
+            Book.objects.filter(pk=book_id).update(stock=models.F('stock') + quantity)
+
+        self.status = self.Status.CANCELLED
+        return True
 
     def __str__(self):
         return f'Заказ № {self.pk}'

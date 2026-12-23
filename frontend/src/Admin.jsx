@@ -327,7 +327,10 @@ export function Orders({ session }) {
               defaultValue={order.status}
               disabled={!session.canEditOrders && !session.canChangeStatus}
             >
-              {data.statuses.map((value) => (
+              {data.statuses.filter((value) => {
+                if (order.status === "Отменён") return value === "Отменён";
+                return value !== "Отменён" || order.status === "Новый";
+              }).map((value) => (
                 <option key={value}>{value}</option>
               ))}
             </select>

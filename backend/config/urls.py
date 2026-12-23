@@ -21,4 +21,5 @@ urlpatterns = [
     path('api/cart/<int:item_id>/', views.cart_item, name='cart-item'),
     path('api/orders/', views.create_order, name='create-order'),
     path('api/orders/my/', views.my_orders, name='my-orders'),
+    path('api/orders/<int:order_id>/cancel/', views.cancel_order, name='cancel-order'),
 ]

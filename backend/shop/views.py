@@ -246,6 +246,7 @@ def orders(request):
 
 @api_view(['PATCH'])
 @permission_classes([IsAdminUser])
+@transaction.atomic
 def update_order(request, order_id):
     if not request.user.has_perms(['shop.view_order', 'shop.view_orderitem']):
         raise PermissionDenied
@@ -254,11 +255,17 @@ def update_order(request, order_id):
     if not request.user.has_perm('shop.change_order'):
         if not request.user.has_perm('shop.change_order_status') or set(request.data) != {'status'}:
             raise PermissionDenied
-    order = get_object_or_404(Order, pk=order_id)
+    order = get_object_or_404(Order.objects.select_for_update(), pk=order_id)
     form = OrderSerializer(order, data=request.data, partial=True)
     form.is_valid(raise_exception=True)
+    data = cast(dict[str, Any], form.validated_data)
+    if data.get('status') == Order.Status.CANCELLED and order.status != Order.Status.CANCELLED:
+        if not order.cancel():
+            return Response({'detail': 'Отменить можно только новый заказ.'}, status=400)
     form.save()
     return Response(form.data)
+
+
 @api_view(['GET'])
 @renderer_classes([JSONRenderer])
 @permission_classes([IsCustomer])
@@ -272,3 +279,15 @@ def my_orders(request):
     return Response({
         'orders': OrderSerializer(orders, many=True).data
     })
+
+@api_view(['POST'])
+@renderer_classes([JSONRenderer])
+@permission_classes([IsCustomer])
+@transaction.atomic
+def cancel_order(request, order_id):
+    order = get_object_or_404(
+        Order.objects.select_for_update(), pk=order_id, user=request.user
+    )
+    if not order.cancel():
+        return Response({'detail': 'Отменить можно только новый заказ.'}, status=400)
+    return Response(OrderSerializer(order).data)

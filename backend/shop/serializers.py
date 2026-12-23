@@ -26,6 +26,13 @@ class OrderSerializer(serializers.ModelSerializer):
     username = serializers.CharField(source='user.username', read_only=True)
     items = OrderItemSerializer(many=True, read_only=True)
 
+    def validate_status(self, value):
+        if isinstance(self.instance, Order):
+            error = self.instance.status_change_error(value)
+            if error:
+                raise serializers.ValidationError(error)
+        return value
+
     class Meta:
         model = Order
         fields = ['id', 'user', 'username', 'date', 'status', 'items']
