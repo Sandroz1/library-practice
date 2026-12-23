@@ -41,24 +41,77 @@ function Editor({ title, url, method, session, onSave, onClose, children }) {
 }
 
 function BookField({ label, name, value, options, maxLength = 150 }) {
-  const [creating, setCreating] = useState(options.length === 0)
-  const [draft, setDraft] = useState('')
+  const [draft, setDraft] = useState(value || '')
+  const [open, setOpen] = useState(false)
+  const inputRef = useRef(null)
+
+  function selectOption(option) {
+    setDraft(option)
+    setOpen(false)
+    inputRef.current.focus()
+  }
 
   return (
-    <div>
+    <div
+      className="book-field"
+      onBlur={event => {
+        if (!event.currentTarget.contains(event.relatedTarget)) {
+          setOpen(false)
+        }
+      }}
+      onKeyDown={event => {
+        if (event.key === 'Escape' && open) {
+          event.preventDefault()
+          event.stopPropagation()
+          setOpen(false)
+          inputRef.current.focus()
+        }
+      }}
+    >
       <label htmlFor={name}>{label}</label>
-      {options.length > 0 && (
-        <select id={name} name={creating ? undefined : name} defaultValue={value || ''} required
-          onChange={event => setCreating(event.target.selectedOptions[0].hasAttribute('data-manual'))}>
-          <option value="" disabled>Выберите из списка</option>
-          <option data-manual>Ввести вручную…</option>
-          {options.map(option => <option key={option}>{option}</option>)}
-        </select>
-      )}
-      {creating && (
-        <input id={options.length ? name + '-new' : name} name={name} aria-label={label + ' вручную'}
-          value={draft} onChange={event => setDraft(event.target.value)}
-          placeholder={name === 'author' ? 'Имя автора' : 'Название'} maxLength={maxLength} autoFocus required />
+
+      <div className="book-field-control">
+        <input
+          ref={inputRef}
+          id={name}
+          name={name}
+          value={draft}
+          onChange={event => setDraft(event.target.value)}
+          placeholder={label}
+          maxLength={maxLength}
+          required
+        />
+
+        <button
+          type="button"
+          aria-label={`Открыть список: ${label}`}
+          aria-expanded={open}
+          onClick={() => setOpen(!open)}
+        >
+          {open ? '▴' : '▾'}
+        </button>
+      </div>
+
+      {open && (
+        <div className="book-field-options">
+          <button
+            type="button"
+            onClick={() => selectOption('')}
+          >
+            + Ввести вручную
+          </button>
+
+          {options.map(option => (
+            <button
+              type="button"
+              key={option}
+              className={draft === option ? 'selected' : ''}
+              onClick={() => selectOption(option)}
+            >
+              {option}
+            </button>
+          ))}
+        </div>
       )}
     </div>
   )
