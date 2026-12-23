@@ -571,24 +571,6 @@ dialog .checkout button[type="button"] {
   color: #245c9f;
   border-bottom: 1px solid #dfe2e5;
 }
-.customer-order {
-  border: 1px solid #dfe2e5;
-  border-radius: 4px;
-  padding: 20px;
-  margin-bottom: 16px;
-}
-
-.customer-order .heading {
-  margin-bottom: 4px;
-}
-
-.customer-order small {
-  margin-bottom: 12px;
-}
-
-.customer-order .checkout {
-  margin-top: 16px;
-}
 .order-status {
   display: inline-block;
   width: fit-content;
@@ -622,12 +604,46 @@ dialog .checkout button[type="button"] {
   color: #b91c1c;
 }
 
-.customer-order .checkout button.cancel-order {
+.customer-order-dialog .checkout button.cancel-order {
   background: white;
   color: #b91c1c;
   border: 1px solid #b91c1c;
 }
 
-.customer-order .checkout button.cancel-order:hover:not(:disabled) {
+.customer-order-dialog .checkout button.cancel-order:hover:not(:disabled) {
   background: #fee2e2;
+}
+
+.customer-order-row {
+  grid-template-columns: 1fr 2fr 1fr 1fr auto;
+}
+
+.customer-order-details {
+  display: grid;
+  gap: 16px;
+}
+
+.customer-order-details .fields > div > div {
+  margin-top: 6px;
+}
+
+@media (max-width: 760px) {
+  .customer-order-row {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+  }
+
+  .customer-order-row > :nth-child(3) {
+    grid-column: 1;
+    grid-row: 2;
+  }
+
+  .customer-order-row > :nth-child(4) {
+    grid-column: 2;
+    grid-row: 2;
+  }
+
+  .customer-order-row > :last-child {
+    grid-column: 3;
+    grid-row: 1 / 3;
+  }
 }
