@@ -315,6 +315,38 @@ dialog form, .fields {
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
+.fields label {
+  display: block;
+}
+
+.book-field {
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+}
+
+.book-field select, .book-field input {
+  min-width: 0;
+}
+
+.book-field button {
+  flex-shrink: 0;
+  white-space: nowrap;
+  min-width: 38px;
+  height: 38px;
+  border: 1px solid #bfc5cb;
+  border-radius: 4px;
+  text-decoration: none;
+}
+
+.book-field button:hover {
+  background: #eef1f4;
+}
+
+.book-field select + button {
+  font-size: 22px;
+}
+
 dialog h2, dialog p, dialog .checkout {
   margin: 0;
 }

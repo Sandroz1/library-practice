@@ -41,14 +41,30 @@ function Editor({ title, url, method, session, onSave, onClose, children }) {
 }
 
 function BookField({ label, name, value, options, maxLength = 150 }) {
+  const [creating, setCreating] = useState(options.length === 0)
+  const [selected, setSelected] = useState(value || '')
+  const [draft, setDraft] = useState('')
+  const action = creating ? 'Вернуться к списку' : 'Ввести новое значение'
+
   return (
-    <label>{label}
-      <input name={name} list={name + 's'} placeholder="Выберите или введите"
-        defaultValue={value} maxLength={maxLength} required />
-      <datalist id={name + 's'}>
-        {options.map(option => <option key={option} value={option} />)}
-      </datalist>
-    </label>
+    <div>
+      <label htmlFor={name}>{label}</label>
+      <div className="book-field">
+        {creating ? (
+          <input id={name} name={name} value={draft} onChange={event => setDraft(event.target.value)}
+            placeholder={name === 'author' ? 'Имя автора' : 'Название'} maxLength={maxLength} autoFocus required />
+        ) : (
+          <select id={name} name={name} value={selected} onChange={event => setSelected(event.target.value)} required>
+            <option value="" disabled>Выберите из списка</option>
+            {options.map(option => <option key={option}>{option}</option>)}
+          </select>
+        )}
+        {options.length > 0 && (
+          <button type="button" title={action} aria-label={label + ' — ' + action}
+            onClick={() => setCreating(!creating)}>{creating ? 'Список' : '+'}</button>
+        )}
+      </div>
+    </div>
   )
 }
 
