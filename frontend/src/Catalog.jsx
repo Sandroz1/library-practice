@@ -8,10 +8,6 @@ function BookTable({ books, session, onEdit }) {
   const showActions = session && (!session.isStaff || session.canEditBooks);
 
   async function addBook(book) {
-    if (!session?.username) {
-      window.location.assign("/login");
-      return;
-    }
     setPending(true);
     try {
       const data = await apiRequest(
@@ -45,13 +41,9 @@ function BookTable({ books, session, onEdit }) {
           <tr key={book.id}>
             <th scope="row">
               {book.title}
-              <div className="notice">
-                {notice?.id === book.id && (
-                  <small className="notice__small" role={notice.error ? "alert" : "status"}>
-                    {notice.text}
-                  </small>
-                )}
-              </div>
+              {notice?.id === book.id && (
+                <small role={notice.error ? "alert" : "status"}>{notice.text}</small>
+              )}
             </th>
             <td>{book.author}</td>
             <td>{book.genre}</td>
@@ -65,7 +57,8 @@ function BookTable({ books, session, onEdit }) {
                 {session.canEditBooks && (
                   <button onClick={() => onEdit(book)}>Изменить</button>
                 )}
-                {!session.isStaff && book.stock > 0 && (
+                {!session.username && book.stock > 0 && <a className="primary" href="/login">В корзину</a>}
+                {session.username && !session.isStaff && book.stock > 0 && (
                   <button disabled={pending} onClick={() => addBook(book)}>
                     В корзину
                   </button>

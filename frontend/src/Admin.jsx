@@ -113,7 +113,7 @@ export function Orders({ session }) {
           <span>{item.date.split('-').reverse().join('.')}</span>
           <span>{item.username}</span>
           <strong>{total(item)}</strong>
-          <span className="status" data-status={item.status}>{item.status}</span>
+          <span className="status">{item.status}</span>
           <span aria-hidden="true">›</span>
         </button>
       ))}

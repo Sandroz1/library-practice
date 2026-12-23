@@ -2,27 +2,18 @@
   box-sizing: border-box;
 }
 
+html {
+  scrollbar-gutter: stable;
+}
+
 body {
   margin: 0;
-  background: #f8f8f4;
-  color: #202928;
-  font:
-    16px/1.45 "Segoe UI",
-    Arial,
-    sans-serif;
+  color: #24282d;
+  font: 16px/1.45 "Segoe UI", Arial, sans-serif;
 }
 
 header {
-  background: #163e36;
-  color: white;
-}
-
-header a, header button, nav form span {
-  color: #f9f7ee;
-}
-
-.brand img {
-  filter: brightness(0) invert(1);
+  border-bottom: 1px solid #d8dce0;
 }
 
 .menu,
@@ -32,7 +23,7 @@ main {
 }
 
 a {
-  color: #20574b;
+  color: #245c9f;
   text-underline-offset: 4px;
 }
 
@@ -48,12 +39,13 @@ nav form {
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 12px;
-  padding: 18px 0;
+  padding: 14px 0;
 }
 
 .brand {
-  gap: 10px;
-  font: bold 23px Georgia, serif;
+  color: inherit;
+  font-size: 20px;
+  font-weight: 600;
   text-decoration: none;
 }
 
@@ -67,7 +59,7 @@ nav form {
 }
 
 nav span {
-  color: #485552;
+  color: #49515b;
   max-width: 12ch;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -83,8 +75,6 @@ nav [aria-current],
 nav a:hover,
 nav button:hover {
   text-decoration: underline;
-  text-decoration-color: #e7c388;
-  text-underline-offset: 7px;
 }
 
 main {
@@ -102,28 +92,18 @@ main {
 
 h1 {
   margin: 0;
-  font: bold 36px Georgia, serif;
-  color: #163e36;
+  font-size: 26px;
+  font-weight: 600;
 }
 
-.login, table, .cart, .order, main > .fields {
-  background: white;
-  border: 1px solid #dfe5e0;
-  border-radius: 12px;
-}
-
-.cart, main > .fields {
-  padding: 16px 20px;
-}
-
-.cart li:last-child {
-  border-bottom: 0;
+main > .fields {
+  margin-bottom: 20px;
 }
 
 button {
   border: 0;
   background: none;
-  color: #20574b;
+  color: #245c9f;
   font: inherit;
   cursor: pointer;
   text-decoration: underline;
@@ -133,8 +113,7 @@ button {
 .login {
   display: grid;
   gap: 18px;
-  max-width: 420px;
-  padding: clamp(18px, 4vw, 32px);
+  max-width: 360px;
   margin: 24px auto;
 }
 
@@ -147,15 +126,15 @@ button {
 }
 
 .login button, .checkout button, .primary, .buy button {
-  background: #20574b;
+  background: #245c9f;
   color: white;
-  border-radius: 5px;
-  padding: 10px 18px;
+  border-radius: 4px;
+  padding: 9px 16px;
   text-decoration: none;
 }
 
 .login button:hover, .checkout button:hover, .primary:hover, .buy button:hover {
-  background: #194438;
+  background: #174578;
 }
 
 button:disabled {
@@ -168,10 +147,11 @@ small {
   margin-top: 4px;
   font-size: 14px;
   font-weight: 400;
-  color: #485552;
+  color: #49515b;
 }
 
 .cart {
+  padding: 0;
   margin: 0;
 }
 
@@ -180,8 +160,8 @@ small {
   grid-template-columns: 1fr 110px 110px 185px;
   align-items: center;
   gap: 20px;
-  padding: 18px 0;
-  border-bottom: 1px solid #dfe5e3;
+  padding: 14px 0;
+  border-bottom: 1px solid #dfe2e5;
   overflow-wrap: anywhere;
 }
 
@@ -196,8 +176,8 @@ small {
 .quantity button {
   width: 34px;
   height: 34px;
-  border: 1px solid #b9c4c0;
-  border-radius: 5px;
+  border: 1px solid #bfc5cb;
+  border-radius: 4px;
   font-size: 19px;
   text-decoration: none;
 }
@@ -227,7 +207,7 @@ small {
 
 label,
 thead th {
-  color: #485552;
+  color: #49515b;
   font-size: 14px;
   font-weight: 600;
 }
@@ -236,87 +216,43 @@ input,
 select {
   display: block;
   width: 100%;
-  height: 42px;
+  height: 38px;
   margin-top: 6px;
-  border: 1px solid #b9c4c0;
-  border-radius: 8px;
+  border: 1px solid #bfc5cb;
+  border-radius: 4px;
   padding: 0 10px;
   background: white;
-  color: #202928;
-  font: 400 16px "Segoe UI";
+  color: #24282d;
+  font: 400 16px "Segoe UI", Arial, sans-serif;
 }
 
 :focus-visible {
-  outline: 2px solid #247260;
+  outline: 2px solid #245c9f;
   outline-offset: 2px;
-}
-
-input[type="search"] {
-  padding-left: 38px;
-  background: white url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' fill='none' stroke='%23485552' stroke-width='1.6'%3E%3Ccircle cx='8' cy='8' r='6'/%3E%3Cpath d='m13 13 5 5'/%3E%3C/svg%3E") no-repeat 11px center;
 }
 
 table {
   width: 100%;
   table-layout: fixed;
-  border-spacing: 0;
-  overflow: hidden;
+  border-collapse: collapse;
   text-align: left;
   overflow-wrap: anywhere;
 }
 
 th,
 td {
-  padding: 15px 12px;
-  border-bottom: 1px solid #dfe5e3;
-  vertical-align: top;
+  padding: 12px 10px;
+  border-bottom: 1px solid #dfe2e5;
+  vertical-align: middle;
 }
-.notice__small {
-  max-height: 40px;
-  min-height: 25px;
-  margin-top: 4px;
-  font-size: 14px;
-}
+
 th {
   font-weight: 600;
 }
 
-@media (min-width: 1081px) {
-  tbody th { height: 100px; }
-}
-
 thead {
-  background: #eaf0eb;
+  background: #f2f3f5;
 }
-
-tbody tr:last-child > * {
-  border-bottom: 0;
-}
-
-tbody th {
-  position: relative;
-  padding-left: 58px;
-}
-
-tbody th::before {
-  content: '';
-  position: absolute;
-  left: 15px;
-  top: 16px;
-
-  width: 28px;
-  height: 39px;
-  border-radius: 2px 4px 4px 2px;
-  background: linear-gradient(90deg, #0002 4px, #fff4 4px 5px, transparent 5px),
-              linear-gradient(#ebd6a9 0 0) 10px 10px / 13px 2px no-repeat,
-              linear-gradient(#ebd6a9 0 0) 10px 15px / 9px 1px no-repeat;
-  background-color: #407669;
-  box-shadow: inset 0 -2px #0002;
-}
-
-tbody tr:nth-child(4n+2) th::before { background-color: #a45f43; }
-tbody tr:nth-child(4n+3) th::before { background-color: #496581; }
-tbody tr:nth-child(4n) th::before { background-color: #866247; }
 
 .unavailable { color: #9b4932; }
 
@@ -339,30 +275,27 @@ tbody .price {
   font-weight: 600;
 }
 
-nav [aria-current] {
-  font-weight: 600;
-}
-
-.buy button {
+.buy button, .buy a {
+  display: inline-block;
   padding: 8px 12px;
   font-size: 14px;
 }
 
 tbody tr:hover, .order:hover {
-  background: #f6f9f8;
+  background: #f7f9fb;
 }
 
 dialog {
   width: min(540px, 94%);
-  border: 1px solid #dde3e1;
-  border-radius: 10px;
+  border: 1px solid #dfe2e5;
+  border-radius: 4px;
   color: inherit;
   padding: 24px;
   overflow-wrap: anywhere;
 }
 
 dialog::backdrop {
-  background: #142e2866;
+  background: #00000055;
 }
 
 dialog form, .fields {
@@ -379,15 +312,15 @@ dialog h2, dialog p, dialog .checkout {
 }
 
 dialog .checkout button[type="button"] {
-  background: #edf3f1;
-  color: #20574b;
+  background: #eef1f4;
+  color: #245c9f;
 }
 
 .line, .order {
   display: flex;
   justify-content: space-between;
   gap: 12px;
-  border-bottom: 1px solid #dde3e1;
+  border-bottom: 1px solid #dfe2e5;
   padding: 8px 0;
 }
 
@@ -400,8 +333,7 @@ dialog .checkout button[type="button"] {
   grid-template-columns: 1fr 1fr 2fr 1fr 1fr auto;
   align-items: center;
   width: 100%;
-  padding: 18px;
-  margin-top: 10px;
+  padding: 14px 6px;
   text-align: left;
   color: inherit;
   text-decoration: none;
@@ -409,17 +341,8 @@ dialog .checkout button[type="button"] {
 }
 
 .status {
-  color: #20574b;
-  font-weight: 600;
-  font-size: 14px;
-  background: #e7f3eb;
-  padding: 5px 10px;
-  border-radius: 6px;
-  text-align: center;
+  text-align: right;
 }
-
-.status[data-status="Новый"] { color: #315980; background: #ebf2fa; }
-.status[data-status="В обработке"] { color: #885313; background: #fff2d9; }
 
 @media (max-width: 1080px) {
   .filters {
@@ -446,8 +369,8 @@ dialog .checkout button[type="button"] {
     display: grid;
     grid-template-columns: 1fr auto;
     gap: 3px 12px;
-    border-top: 1px solid #dfe5e3;
-    padding: 14px;
+    border-top: 1px solid #dfe2e5;
+    padding: 14px 0;
   }
 
   tbody th,
@@ -457,12 +380,9 @@ dialog .checkout button[type="button"] {
     padding: 0;
   }
 
-  tbody th::before { display: none; }
-  tbody tr:first-child { border-top: 0; }
-
   td:not(.price) {
     font-size: 14px;
-    color: #485552;
+    color: #49515b;
   }
 
   td:nth-child(4)::before {
@@ -513,9 +433,6 @@ dialog .checkout button[type="button"] {
 }
 
 @media (max-width: 480px) {
-  .cart { padding: 0 10px; }
-  .menu { justify-content: center; }
-  nav { justify-content: center; }
 
   .checkout {
     flex-direction: column;

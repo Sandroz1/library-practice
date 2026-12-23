@@ -5,11 +5,12 @@ import Cart from './Cart'
 import { Orders } from './Admin'
 import './style.css'
 
-const page = window.location.pathname.replace(/\/$/, '') || '/'
+function currentPage() {
+  return window.location.pathname.replace(/\/$/, '') || '/'
+}
 const titles = { '/': 'Каталог книг', '/login': 'Вход', '/register': 'Регистрация', '/cart': 'Корзина', '/admin': 'Заказы' }
-document.title = (titles[page] || 'Каталог книг') + ' — Книжная полка'
 
-function AuthForm({ onSubmit, error, pending }) {
+function AuthForm({ page, onSubmit, error, pending }) {
   const register = page === '/register'
   return (
     <form className="login" action={register ? '/api/register/' : '/api/login/'} method="post" onSubmit={onSubmit}>
@@ -45,37 +46,59 @@ function AuthForm({ onSubmit, error, pending }) {
 }
 
 function App() {
+  const [page, setPage] = useState(currentPage)
   const [session, setSession] = useState(null)
   const [error, setError] = useState('')
   const [pending, setPending] = useState(false)
   const username = session?.username
 
-  useEffect(() => {
-    async function loadSession() {
-      try {
-        const response = await fetch('/api/session/')
-        if (!response.ok) throw new Error()
-        const data = await response.json()
-        if ((data.username && (page === '/login' || page === '/register')) ||
-            (data.isStaff && page === '/cart') ||
-            (data.username && page === '/admin' && !data.canViewOrders)) {
-          window.location.replace('/')
-          return
-        }
-        setSession(data)
-      } catch {
-        setError('Не удалось проверить вход. Обновите страницу.')
-      }
+  async function loadSession() {
+    try {
+      const response = await fetch('/api/session/')
+      if (!response.ok) throw new Error()
+      setSession(await response.json())
+    } catch {
+      setError('Не удалось проверить вход. Обновите страницу.')
     }
+  }
 
+  useEffect(() => {
     function restorePage(event) {
-      if (event.persisted) window.location.reload()
+      if (event.persisted) loadSession()
+      setPage(currentPage())
+      setError('')
     }
 
     loadSession()
     window.addEventListener('pageshow', restorePage)
-    return () => window.removeEventListener('pageshow', restorePage)
+    window.addEventListener('popstate', restorePage)
+    return () => {
+      window.removeEventListener('pageshow', restorePage)
+      window.removeEventListener('popstate', restorePage)
+    }
   }, [])
+
+  useEffect(() => {
+    if (username && (page === '/login' || page === '/register' ||
+        (page === '/cart' && session.isStaff) || (page === '/admin' && !session.canViewOrders))) {
+      window.history.replaceState(null, '', '/')
+      setPage('/')
+      return
+    }
+    document.title = (titles[page] || titles['/']) + ' — Книжная полка'
+  }, [page, session, username])
+
+  function navigate(event) {
+    const link = event.target.closest('a')
+    if (!link || link.origin !== location.origin || !titles[link.pathname] ||
+        event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button !== 0) return
+    event.preventDefault()
+    if (page === link.pathname || pending) return
+    window.history.pushState(null, '', link.pathname)
+    setPage(link.pathname)
+    setError('')
+    window.scrollTo(0, 0)
+  }
 
   async function submit(event) {
     event.preventDefault()
@@ -92,7 +115,12 @@ function App() {
         body: JSON.stringify(Object.fromEntries(new FormData(form))),
       })
       if (response.ok) {
-        window.location.replace(page === '/admin' && !username ? '/admin' : '/')
+        await loadSession()
+        if (page !== '/admin' || username) {
+          window.history.replaceState(null, '', '/')
+          setPage('/')
+        }
+        setPending(false)
         return
       }
       if (response.status === 400) {
@@ -114,11 +142,10 @@ function App() {
   const isCatalog = page === '/' || !titles[page]
   const needsLogin = !isCatalog && session && !username
   return (
-    <>
+    <div onClick={navigate}>
       <header>
         <div className="menu">
           <a className="brand" href="/">
-            <img src="/book.svg" alt="" width="26" height="26" />
             Книжная полка
           </a>
           <nav>
@@ -145,13 +172,13 @@ function App() {
       </header>
       <main>
         {error && !needsLogin && <p role="alert">{error}</p>}
-        {isCatalog && <Catalog session={session} />}
+        {isCatalog && session && <Catalog session={session} />}
         {page === '/admin' && session?.canViewOrders && <Orders session={session} />}
         {!isCatalog && !session && !error && <p>Загрузка…</p>}
-        {needsLogin && <AuthForm onSubmit={submit} error={error} pending={pending} />}
-        {username && page === '/cart' && <Cart csrfToken={session.csrfToken} />}
+        {needsLogin && <AuthForm key={page} page={page} onSubmit={submit} error={error} pending={pending} />}
+        {username && !session.isStaff && page === '/cart' && <Cart csrfToken={session.csrfToken} />}
       </main>
-    </>
+    </div>
   )
 }
 
