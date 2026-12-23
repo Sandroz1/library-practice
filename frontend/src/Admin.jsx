@@ -42,28 +42,24 @@ function Editor({ title, url, method, session, onSave, onClose, children }) {
 
 function BookField({ label, name, value, options, maxLength = 150 }) {
   const [creating, setCreating] = useState(options.length === 0)
-  const [selected, setSelected] = useState(value || '')
   const [draft, setDraft] = useState('')
-  const action = creating ? 'Вернуться к списку' : 'Ввести новое значение'
 
   return (
     <div>
       <label htmlFor={name}>{label}</label>
-      <div className="book-field">
-        {creating ? (
-          <input id={name} name={name} value={draft} onChange={event => setDraft(event.target.value)}
-            placeholder={name === 'author' ? 'Имя автора' : 'Название'} maxLength={maxLength} autoFocus required />
-        ) : (
-          <select id={name} name={name} value={selected} onChange={event => setSelected(event.target.value)} required>
-            <option value="" disabled>Выберите из списка</option>
-            {options.map(option => <option key={option}>{option}</option>)}
-          </select>
-        )}
-        {options.length > 0 && (
-          <button type="button" title={action} aria-label={label + ' — ' + action}
-            onClick={() => setCreating(!creating)}>{creating ? 'Список' : '+'}</button>
-        )}
-      </div>
+      {options.length > 0 && (
+        <select id={name} name={creating ? undefined : name} defaultValue={value || ''} required
+          onChange={event => setCreating(event.target.selectedOptions[0].hasAttribute('data-manual'))}>
+          <option value="" disabled>Выберите из списка</option>
+          <option data-manual>Ввести вручную…</option>
+          {options.map(option => <option key={option}>{option}</option>)}
+        </select>
+      )}
+      {creating && (
+        <input id={options.length ? name + '-new' : name} name={name} aria-label={label + ' вручную'}
+          value={draft} onChange={event => setDraft(event.target.value)}
+          placeholder={name === 'author' ? 'Имя автора' : 'Название'} maxLength={maxLength} autoFocus required />
+      )}
     </div>
   )
 }
