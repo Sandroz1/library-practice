@@ -5,15 +5,19 @@
 body {
   margin: 0;
   color: #202928;
-  font: 16px/1.45 "Segoe UI", Arial, sans-serif;
+  font:
+    16px/1.45 "Segoe UI",
+    Arial,
+    sans-serif;
 }
 
 header {
   border-bottom: 1px solid #dde3e1;
 }
 
-.menu, main {
-  width: min(1120px, 92%);
+.menu,
+main {
+  width: min(1120px, 90%);
   margin: auto;
 }
 
@@ -22,7 +26,10 @@ a {
   text-underline-offset: 4px;
 }
 
-.menu, .brand, nav, nav form {
+.menu,
+.brand,
+nav,
+nav form {
   display: flex;
   align-items: center;
 }
@@ -57,12 +64,15 @@ nav span {
   text-overflow: ellipsis;
 }
 
-nav a, nav button {
+nav a,
+nav button {
   padding: 0;
   text-decoration: none;
 }
 
-nav [aria-current], nav a:hover, nav button:hover {
+nav [aria-current],
+nav a:hover,
+nav button:hover {
   text-decoration: underline;
 }
 
@@ -109,7 +119,8 @@ button {
   color: #a82e27;
 }
 
-.login button, .checkout button {
+.login button,
+.checkout button {
   background: #20574b;
   color: white;
   border-radius: 5px;
@@ -117,7 +128,8 @@ button {
   text-decoration: none;
 }
 
-.login button:hover, .checkout button:hover {
+.login button:hover,
+.checkout button:hover {
   background: #194438;
 }
 
@@ -150,7 +162,8 @@ small {
   overflow-wrap: anywhere;
 }
 
-.quantity, .checkout {
+.quantity,
+.checkout {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -166,7 +179,8 @@ small {
   text-decoration: none;
 }
 
-.amount, .remove {
+.amount,
+.remove {
   text-align: right;
 }
 
@@ -188,13 +202,15 @@ small {
   margin-bottom: 28px;
 }
 
-label, thead th {
+label,
+thead th {
   color: #485552;
   font-size: 14px;
   font-weight: 600;
 }
 
-input, select {
+input,
+select {
   display: block;
   width: 100%;
   height: 42px;
@@ -204,7 +220,7 @@ input, select {
   padding: 0 10px;
   background: white;
   color: #202928;
-  font: 400 16px "Segoe UI", Arial, sans-serif;
+  font: 400 16px "Segoe UI";
 }
 
 :focus-visible {
@@ -220,27 +236,51 @@ table {
   overflow-wrap: anywhere;
 }
 
-th, td {
+th,
+td {
   padding: 15px 12px;
   border-bottom: 1px solid #dfe5e3;
+  vertical-align: top;
 }
-
+.notice {
+}
+.notice__small {
+  max-height: 40px;
+  min-height: 25px;
+  margin-top: 4px;
+  font-size: 14px;
+}
 th {
   font-weight: 600;
+  height: 100px;
 }
 
 thead {
   background: #f2f5f4;
 }
 
-thead th:first-child { width: 22%; }
-thead th:nth-child(2) { width: 20%; }
-thead th:nth-child(3) { width: 12%; }
-thead .price { width: 90px; }
-thead .stock { width: 132px; }
-thead .buy { width: 116px; }
+thead th:first-child {
+  width: 22%;
+}
+thead th:nth-child(2) {
+  width: 20%;
+}
+thead th:nth-child(3) {
+  width: 12%;
+}
+thead .price {
+  width: 90px;
+}
+thead .stock {
+  width: 132px;
+}
+thead .buy {
+  width: 116px;
+}
 
-.price, .stock, .buy {
+.price,
+.stock,
+.buy {
   text-align: right;
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
@@ -279,7 +319,8 @@ tbody .price {
     padding: 14px 0;
   }
 
-  tbody th, td {
+  tbody th,
+  td {
     grid-column: 1;
     border: 0;
     padding: 0;
