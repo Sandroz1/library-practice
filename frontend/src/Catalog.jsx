@@ -155,9 +155,6 @@ export default function Catalog({ session }) {
         {session?.canAddBooks && (
           <button className="primary" onClick={() => setEditing({})}>Добавить книгу</button>
         )}
-        {(search || genre || ordering !== "title") && (
-          <button onClick={resetFilters}>Сбросить</button>
-        )}
       </div>
       <div className="filters">
         <label>
