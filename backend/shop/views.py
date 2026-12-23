@@ -94,6 +94,7 @@ def cart_data(positions):
         total += amount
         items.append({
             'id': item.id,
+            'book_id': item.book_id,
             'title': item.book.title,
             'price': str(item.book.price),
             'quantity': item.quantity,
@@ -131,7 +132,7 @@ def add_to_cart(request, book_id):
     else:
         cart, _ = Cart.objects.get_or_create(user=request.user)
         CartItem.objects.create(cart=cart, book=book)
-    return Response({'quantity': quantity})
+    return Response({'quantity': quantity, **cart_data(cart_items(request.user))})
 
 
 @api_view(['PATCH', 'DELETE'])

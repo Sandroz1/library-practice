@@ -3,28 +3,66 @@ import { apiRequest, formatPrice } from "./shop";
 import { BookForm } from "./Admin";
 
 function BookTable({ books, session, onEdit }) {
+  const [items, setItems] = useState(null);
   const [pending, setPending] = useState(false);
-  const [notice, setNotice] = useState(null);
+  const [error, setError] = useState("");
   const showActions = session && (!session.isStaff || session.canEditBooks);
 
-  async function addBook(book) {
+  useEffect(() => {
+    if (!session.username || session.isStaff) return;
+    apiRequest("/api/cart/", "GET", session.csrfToken)
+      .then(cart => setItems(cart.items))
+      .catch(error => setError(error.message));
+  }, [session]);
+
+  async function updateCart(url, method, body) {
     setPending(true);
+    setError("");
     try {
-      const data = await apiRequest(
-        `/api/cart/add/${book.id}/`,
-        "POST",
-        session.csrfToken,
-      );
-      setNotice({ id: book.id, text: `В корзине — ${data.quantity} шт.` });
+      const cart = await apiRequest(url, method, session.csrfToken, body);
+      setItems(cart.items);
     } catch (error) {
-      setNotice({ id: book.id, text: error.message, error: true });
+      setError(error.message);
     } finally {
       setPending(false);
     }
   }
 
+  function cartControls(book) {
+    const item = items?.find(item => item.book_id === book.id);
+    if (!item) {
+      if (!book.stock) return null;
+      return (
+        <button disabled={!items || pending} onClick={() => updateCart(`/api/cart/add/${book.id}/`, "POST")}>
+          В корзину
+        </button>
+      );
+    }
+
+    function changeQuantity(step) {
+      const url = `/api/cart/${item.id}/`;
+      const quantity = item.quantity + step;
+      if (quantity > 0) {
+        updateCart(url, "PATCH", { quantity });
+      } else if (window.confirm(`Убрать «${book.title}» из корзины?`)) {
+        updateCart(url, "DELETE");
+      }
+    }
+
+    return (
+      <div className="quantity">
+        <button aria-label={`Уменьшить количество «${book.title}»`}
+          disabled={pending} onClick={() => changeQuantity(-1)}>−</button>
+        <span aria-live="polite">{item.quantity}</span>
+        <button aria-label={`Увеличить количество «${book.title}»`}
+          disabled={pending || item.quantity >= book.stock} onClick={() => changeQuantity(1)}>+</button>
+      </div>
+    );
+  }
+
   return (
     <table aria-label="Книги">
+      {error && <caption role="alert">{error}</caption>}
       <thead>
         <tr>
           <th>Название</th>
@@ -39,12 +77,7 @@ function BookTable({ books, session, onEdit }) {
       <tbody>
         {books.map((book) => (
           <tr key={book.id}>
-            <th scope="row">
-              {book.title}
-              {notice?.id === book.id && (
-                <small role={notice.error ? "alert" : "status"}>{notice.text}</small>
-              )}
-            </th>
+            <th scope="row">{book.title}</th>
             <td>{book.author}</td>
             <td>{book.genre}</td>
             <td>{book.publisher}</td>
@@ -58,11 +91,7 @@ function BookTable({ books, session, onEdit }) {
                   <button onClick={() => onEdit(book)}>Изменить</button>
                 )}
                 {!session.username && book.stock > 0 && <a className="primary" href="/login">В корзину</a>}
-                {session.username && !session.isStaff && book.stock > 0 && (
-                  <button disabled={pending} onClick={() => addBook(book)}>
-                    В корзину
-                  </button>
-                )}
+                {session.username && !session.isStaff && cartControls(book)}
               </td>
             )}
           </tr>
@@ -178,7 +207,7 @@ export default function Catalog({ session }) {
       {message ? (
         <p role="status">{message}</p>
       ) : (
-        <BookTable books={books} session={session} onEdit={setEditing} />
+        <BookTable key={session.username} books={books} session={session} onEdit={setEditing} />
       )}
     </>
   );
