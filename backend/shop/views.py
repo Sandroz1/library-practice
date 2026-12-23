@@ -201,6 +201,7 @@ def book_list(request):
         'books': BookSerializer(books, many=True).data,
         'genres': list(genres),
         'authors': list(Author.objects.order_by('name').values_list('name', flat=True)),
+        'publishers': list(Publisher.objects.order_by('name').values_list('name', flat=True)),
     })
 
 

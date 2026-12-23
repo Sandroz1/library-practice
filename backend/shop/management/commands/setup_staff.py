@@ -10,7 +10,11 @@ class Command(BaseCommand):
     def handle(self, *args, **options):
         common = ['view_order', 'view_orderitem']
         roles = [
-            ('admin', 'Администратор', common + ['view_book', 'add_book', 'change_book', 'change_order']),
+            ('admin', 'Администратор', common + [
+                'view_book', 'add_book', 'change_book', 'change_order',
+                'view_author', 'add_author', 'view_genre', 'add_genre',
+                'view_publisher', 'add_publisher',
+            ]),
             ('manager', 'Менеджер', common + ['change_order_status']),
         ]
         for username, name, permissions in roles:

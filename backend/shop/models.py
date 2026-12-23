@@ -5,21 +5,33 @@ from django.utils import timezone
 
 
 class Author(models.Model):
-    name = models.CharField(max_length=150, unique=True)
+    name = models.CharField('Имя автора', max_length=150, unique=True)
+
+    class Meta:
+        verbose_name = 'автор'
+        verbose_name_plural = 'Авторы'
 
     def __str__(self):
         return self.name
 
 
 class Genre(models.Model):
-    name = models.CharField(max_length=80, unique=True)
+    name = models.CharField('Название', max_length=80, unique=True)
+
+    class Meta:
+        verbose_name = 'жанр'
+        verbose_name_plural = 'Жанры'
 
     def __str__(self):
         return self.name
 
 
 class Publisher(models.Model):
-    name = models.CharField(max_length=150, unique=True)
+    name = models.CharField('Название', max_length=150, unique=True)
+
+    class Meta:
+        verbose_name = 'издательство'
+        verbose_name_plural = 'Издательства'
 
     def __str__(self):
         return self.name

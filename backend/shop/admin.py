@@ -1,10 +1,15 @@
 from django.contrib import admin
 
-from .models import Book, Order, OrderItem
+from .models import Author, Book, Genre, Order, OrderItem, Publisher
 
 
 admin.site.site_header = 'Книжная полка'
 admin.site.site_title = 'Книжная полка'
+
+
+@admin.register(Author, Genre, Publisher)
+class DirectoryAdmin(admin.ModelAdmin):
+    ordering = ('name',)
 
 
 @admin.register(Book)
